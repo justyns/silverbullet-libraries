@@ -1,5 +1,7 @@
 ---
-tags: meta
+name: Library/justyns/Share to GitHub Repo
+tags: meta/library
+author: justyns
 ---
 # Share to GitHub Repo
 
@@ -15,6 +17,8 @@ config.set("githubShare.repos", {
 ```
 
 `branch` defaults to `main`. Set `command` to also add a command that shares straight to that repo.
+
+## Implementation
 
 ```space-lua
 githubShare = {}
@@ -59,12 +63,12 @@ function githubShare.shareTo(repo, branch)
     }
   }
   local existing = github.request(github.buildAPIURLWithBranch(repo, branch, path), "GET")
-  if existing.ok then
+  if existing.status == 200 then
     body.sha = existing.body.sha
   end
 
   local resp = github.request(github.buildAPIURL(repo, path), "PUT", body)
-  if not resp.ok then
+  if resp.status < 200 or resp.status >= 300 then
     js.log("GitHub error", resp)
     error("Failed: " .. tostring(resp.status))
   end

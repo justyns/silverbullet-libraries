@@ -1,9 +1,13 @@
 ---
-tags: meta
+name: Library/justyns/Open Scratch
+tags: meta/library
+author: justyns
 ---
 # Open Scratch
 
-Shortcuts to open up a scratch “buffer” page.  Similar to the scratch buffer in emacs/vim, except I guess it is persistent in this case.
+Shortcuts to open up a scratch "buffer" page.  Similar to the scratch buffer in emacs/vim, except I guess it is persistent in this case.
+
+## Implementation
 
 ```space-lua
 local scratchPage = "scratch"

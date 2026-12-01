@@ -1,5 +1,9 @@
+---
+name: Library/justyns/Date functions
+tags: meta/library
+author: justyns
+---
 
-#meta
 
 ## Implementation
 

@@ -1,5 +1,7 @@
 ---
-tags: meta
+name: Library/justyns/Move Page to Dated Folder
+tags: meta/library
+author: justyns
 ---
 # Move Page to Dated Folder
 

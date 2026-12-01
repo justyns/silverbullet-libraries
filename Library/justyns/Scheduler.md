@@ -1,5 +1,7 @@
 ---
-tags: meta
+name: Library/justyns/Scheduler
+tags: meta/library
+author: justyns
 ---
 # Scheduler
 

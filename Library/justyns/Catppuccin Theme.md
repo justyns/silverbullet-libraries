@@ -1,5 +1,7 @@
 ---
-tags: meta
+name: Library/justyns/Catppuccin Theme
+tags: meta/library
+author: justyns
 ---
 # Catppuccin Theme
 

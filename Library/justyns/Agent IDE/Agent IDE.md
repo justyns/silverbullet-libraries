@@ -5,6 +5,8 @@ tags: meta/library
 files:
 - ide_server.py
 - diff.min.js
+requires:
+- ../Terminal/Terminal.md
 ---
 # Agent IDE
 
@@ -56,7 +58,7 @@ Run `/ide` in Codex to turn it on. If the VS Code Codex extension already owns t
 
 ---
 
-## Code
+## Implementation
 
 ```space-style
 .sb-agent-diff {
@@ -210,7 +212,7 @@ end
 
 local function serverCommand()
   local port = ideServer():match(":(%d+)$") or "7682"
-  return "python3 'Library/justyns/Agent IDE/ide_server.py' --cwd . --port " .. port
+  return "python3 -B 'Library/justyns/Agent IDE/ide_server.py' --cwd . --port " .. port
 end
 
 command.define {

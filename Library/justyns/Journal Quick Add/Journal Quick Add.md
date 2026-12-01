@@ -4,10 +4,12 @@ author: justyns
 tags: meta/library
 files:
 - journal-quick-add.js
+requires:
+- ../Markdown Utilities.md
 ---
 # Journal Quick Add
 
-Adds a `Journal: Add Note` command (Ctrl-q a) that appends a timestamped bullet to today's journal entry without leaving the current page. It opens a modal editor with SilverBullet's markdown highlighting and page, tag and attribute completion. Enter adds the note, Shift-Enter starts a new line, Esc cancels.
+Adds a `Journal: Add Note` command (Ctrl-q a) that appends a timestamped bullet to today's journal entry without leaving the current page. It opens a modal editor with SilverBullet's markdown highlighting and page, tag and attribute completion. Enter adds the note, Shift-Enter starts a new line, Esc cancels. The Task checkbox (Alt-t) adds the note as a task, `* [ ] text [created: YYYY-MM-DD]`, with no timestamp.
 
 Needs [[Library/justyns/Markdown Utilities]].
 
@@ -23,11 +25,17 @@ function journal.pageName(dateStr)
   return config.get("journal.prefix") .. dateStr
 end
 
--- Appends "HH:MM text" as a bullet to today's entry, creating it with the journal template's frontmatter if needed.
--- Later lines of a multi-line note are indented under the bullet.
-function journal.addNote(text)
+-- Appends "HH:MM text", or "[ ] text [created: date]" for a task, as a bullet to today's entry, creating it with
+-- the journal template's frontmatter if needed. Later lines of a multi-line note are indented under the bullet.
+function journal.addNote(text, isTask)
   local pageName = journal.pageName(date.today())
-  local note = os.date("%H:%M") .. " " .. (text:gsub("\n", "\n  "))
+  local first, rest = text:match("^([^\n]*)(.*)$")
+  if isTask then
+    first = "[ ] " .. first .. " [created: " .. date.today() .. "]"
+  else
+    first = os.date("%H:%M") .. " " .. first
+  end
+  local note = first .. (rest:gsub("\n", "\n  "))
   if editor.getCurrentPage() == pageName then
     editor.setText(mdutil.appendListItem(editor.getText(), note))
     return
@@ -48,9 +56,10 @@ command.define {
   requireMode = "rw",
   run = function()
     local quickAdd = js.importFromSpace("Library/justyns/Journal Quick Add/journal-quick-add.js")
-    local text = string.trim(quickAdd.open("Add to today's journal", journal.pageName(date.today())) or "")
+    local result = quickAdd.open("Add to today's journal", journal.pageName(date.today()))
+    local text = result and string.trim(result.text) or ""
     if text ~= "" then
-      journal.addNote(text)
+      journal.addNote(text, result.task)
       editor.flashNotification("Added to today's journal")
     end
   end
@@ -100,6 +109,14 @@ command.define {
 .sb-journal-quick-add .cm-tooltip-autocomplete ul li[aria-selected]:hover {
   background: #17c;
   color: white;
+}
+.sb-journal-quick-add .sb-prompt label.sb-journal-quick-add-task {
+  margin-right: auto;
+  font-weight: normal;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
 }
 .sb-journal-quick-add-hint {
   font-size: 75%;
