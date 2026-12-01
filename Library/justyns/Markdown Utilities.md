@@ -1,11 +1,13 @@
 ---
-tags: meta
+name: Library/justyns/Markdown Utilities
+tags: meta/library
+author: justyns
 ---
 # Markdown Utilities
 
 Helpers shared by [[Library/justyns/Refile]] and other scripts.
 
-### Code
+## Implementation
 
 ```space-lua
 mdutil = {}
