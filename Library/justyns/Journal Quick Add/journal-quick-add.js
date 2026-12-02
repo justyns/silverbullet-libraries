@@ -1,4 +1,5 @@
-// A modal CodeMirror editor built from the main editor's extensions. open() resolves to the text, or null when cancelled.
+// A modal CodeMirror editor built from the main editor's extensions. open() resolves to {text, task}, or null when cancelled.
+// hideTask hides the Task checkbox for callers that always add a task.
 
 function mainExtensions(client) {
   const state = client.editorView.state;
@@ -24,7 +25,7 @@ function mainExtensions(client) {
   ];
 }
 
-export function open(title, hint) {
+export function open(title, hint, hideTask) {
   const client = globalThis.client;
   const EditorView = client.editorView.constructor;
   const EditorState = client.editorView.state.constructor;
@@ -33,16 +34,19 @@ export function open(title, hint) {
   dialog.className = "sb-modal-box sb-journal-quick-add";
   dialog.innerHTML = `
     <div class="sb-prompt">
-      <label></label>
+      <label class="sb-journal-quick-add-title"></label>
       <div class="sb-journal-quick-add-editor"></div>
       <div class="sb-journal-quick-add-hint"></div>
       <div class="sb-prompt-buttons">
+        <label class="sb-journal-quick-add-task"><input type="checkbox" class="sb-checkbox"> Task<span class="sb-kbd">alt-t</span></label>
         <button class="sb-button" data-action="cancel">Cancel<span class="sb-kbd">esc</span></button>
         <button class="sb-button sb-button-primary" data-action="ok">Add<span class="sb-kbd">⏎</span></button>
       </div>
     </div>`;
-  dialog.querySelector("label").textContent = title;
+  dialog.querySelector(".sb-journal-quick-add-title").textContent = title;
   dialog.querySelector(".sb-journal-quick-add-hint").textContent = hint;
+  // The label's display:flex style overrides the hidden attribute.
+  if (hideTask) dialog.querySelector(".sb-journal-quick-add-task").style.display = "none";
   // Inside #sb-main so the editor's .cm-editor styles apply.
   document.getElementById("sb-main").appendChild(dialog);
 
@@ -61,6 +65,9 @@ export function open(title, hint) {
       client.focus();
       resolve(value);
     };
+    const taskBox = dialog.querySelector(".sb-journal-quick-add-task input");
+    const submit = () => close({ text: view.state.doc.toString(), task: taskBox.checked });
+    taskBox.onchange = () => view.focus();
     dialog.addEventListener("close", () => close(null));
     // Keep keys away from SilverBullet's global shortcuts.
     dialog.addEventListener("keydown", (e) => e.stopPropagation());
@@ -68,13 +75,18 @@ export function open(title, hint) {
     dialog.addEventListener(
       "keydown",
       (e) => {
+        if (e.altKey && e.key === "t") {
+          e.preventDefault();
+          taskBox.checked = !taskBox.checked;
+          return;
+        }
         if (dialog.querySelector(".cm-tooltip-autocomplete")) return;
         if (e.key === "Escape") {
           e.preventDefault();
           close(null);
         } else if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
-          close(view.state.doc.toString());
+          submit();
         }
       },
       true
@@ -87,7 +99,7 @@ export function open(title, hint) {
       }
     });
     dialog.querySelector("[data-action=cancel]").onclick = () => close(null);
-    dialog.querySelector("[data-action=ok]").onclick = () => close(view.state.doc.toString());
+    dialog.querySelector("[data-action=ok]").onclick = submit;
     dialog.showModal();
     view.focus();
   });
