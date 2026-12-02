@@ -9,25 +9,29 @@ tags: meta/library
 
 Fetch a URL and convert its HTML content to markdown.
 
+## Implementation
+
 ```space-lua
 local TurndownService = js.import("https://esm.sh/turndown@7.2.2?default")
+local Readability = js.import("https://esm.sh/@mozilla/readability@0.6.0").Readability
 
+-- Converts the page's main article to markdown, or the whole page when Readability finds no article.
 function fetchUrlAsMarkdown(url)
   local response = net.proxyFetch(url, {
     headers = {["Accept"] = "text/html"}
   })
-  if not response.ok then
+  if response.status < 200 or response.status >= 300 then
     return nil, "Failed to fetch URL with status: " .. tostring(response.status)
   end
 
-  local content = response.body
-  local contentType = type(content)
-
-  -- js.log("Response body type:", contentType)
-  -- js.log("Response body:", content)
-
   local td = js.new(TurndownService)
-  return td.turndown(content)
+  td.remove({"style", "script"})
+  local doc = js.new(js.window.DOMParser).parseFromString(response.body, "text/html")
+  local article = js.new(Readability, doc).parse()
+  if article then
+    return "# " .. article.title .. "\n\n" .. td.turndown(article.content)
+  end
+  return td.turndown(response.body)
 end
 
 ai.tools.web_fetch = {

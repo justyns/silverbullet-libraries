@@ -50,7 +50,7 @@ Run the command set in `terminal.sessions` like `Terminal: Toggle`.  It'll start
 
 ---
 
-## Code
+## Implementation
 
 ```space-style
 .sb-nav-content:has(> .sb-terminal-tabs) {
@@ -157,7 +157,8 @@ end
 -- The shell command that starts the bridge with every configured session, run from the space folder.
 local function bridgeCommand()
   local port = config.get("terminal.bridge"):match(":(%d+)$") or "7681"
-  local parts = {"python3 Library/justyns/Terminal/bridge.py --cwd . --port " .. port}
+  -- -B keeps Python from writing __pycache__ folders into the space.
+  local parts = {"python3 -B Library/justyns/Terminal/bridge.py --cwd . --port " .. port}
   for _, session in ipairs(config.get("terminal.sessions")) do
     table.insert(parts, "--session " .. shellQuote(session.name .. "=" .. session.run))
     if session.startupInput ~= nil then
@@ -183,7 +184,7 @@ local token
 -- server also read. bridge.py creates the file if it's missing.
 function terminalBridgeToken()
   if not token then
-    local result = shell.run("python3", {"Library/justyns/Terminal/bridge.py", "--cwd", ".", "--print-token"})
+    local result = shell.run("python3", {"-B", "Library/justyns/Terminal/bridge.py", "--cwd", ".", "--print-token"})
     local t = string.trim(result.stdout)
     if result.code ~= 0 or t == "" then
       error("Could not read .bridge-token: " .. result.stderr)
@@ -282,9 +283,10 @@ local function terminalPage(session)
               return true;
             });
 
+            // connect() sends the size once the bridge is reachable.
             const sendSize = () => {
               fit.fit();
-              call("/resize", { method: "POST", body: JSON.stringify({ cols: term.cols, rows: term.rows }) });
+              if (connected) call("/resize", { method: "POST", body: JSON.stringify({ cols: term.cols, rows: term.rows }) });
             };
             new ResizeObserver(sendSize).observe(document.getElementById("term"));
 

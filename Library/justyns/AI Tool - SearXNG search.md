@@ -17,7 +17,7 @@ Set your SearXNG instance URL in Space Lua:
 config.set("searxng.url", "https://searx.my.private.domain.internal")
 ```
 
-### Tool Definition
+## Implementation
 
 ```space-lua
 ai.tools.web_search = {
@@ -46,7 +46,7 @@ ai.tools.web_search = {
       headers = {["Content-Type"] = "application/x-www-form-urlencoded"},
       body = body
     })
-    if not response.ok then
+    if response.status < 200 or response.status >= 300 then
       return "Search failed with status: " .. tostring(response.status)
     end
 

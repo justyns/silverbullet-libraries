@@ -5,6 +5,7 @@ tags: meta/library
 author: justyns
 ---
 
+
 Support for [SilverBullet Share](https://silverbullet.md/Share) and [URI](https://silverbullet.md/URIs) (read and write) for Forgejo and (probably) Gitea instances.  I’ve only really tested this with a self hosted Forgejo instance.
 
 Supported URI schemes:
@@ -140,7 +141,7 @@ end
 function forgejo.listDirs(host, repo, branch, path, maxDepth, forceRefresh)
   path = path or ""
   maxDepth = maxDepth or 5
-  cachettl = 30 * 60 * 1000
+  local cachettl = 30 * 60 * 1000
 
   -- Check cache first
   local cacheKey = forgejo.getDirCacheKey(host, repo, branch)

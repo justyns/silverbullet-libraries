@@ -6,6 +6,8 @@ author: justyns
 
 I'm using this in [[Library/Core/Quick Notes]] for the template when a new note is created. It works on desktop and mobile.
 
+## Implementation
+
 ```space-lua
 function getGpsCoords()
   return js.new(js.window.Promise, function(resolve, reject)
@@ -26,6 +28,6 @@ end
 
 command.define {
   name = "Get GPS Coords",
-  run = getGpsCoords()
+  run = getGpsCoords
 }
 ```

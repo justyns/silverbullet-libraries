@@ -9,6 +9,8 @@ tags: meta/library
 
 Integration with the [Silversearch](https://github.com/MrMugame/silversearch) plug.  Allows the llm to query your space using silversearch and retrieve results.
 
+## Implementation
+
 ```space-lua
 ai.tools.search_notes = {
   description = "Search Silverbullet space and return results with excerpts.",
